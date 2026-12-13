@@ -245,6 +245,15 @@ block 之间可以复合，
 类似于带有类型的函数复合。
 
 # 13: An Eye for an Iris
+
+以 iris 数据为例子，具体训练一个深度神经网络。
+
+- 对于分类器，给出 one-hot encoding。
+- 保留一部分不用于训练的数据来做测试。
+- 随机选择初始权重，要符合正态分布。
+  初始权重的范围要保证训练过程不退化且收敛。
+- 给出「模型」的概念，即「参数化的模型」加「模型参数」。
+
 # Interlude VI: How the Model Trains
 # Interlude VII: Are Your Signals Crossed?
 # 14: It's Really Not That Convoluted

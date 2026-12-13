@@ -2631,62 +2631,206 @@ parameters 的 shape list 必须作为分离的 metadata 给出，
 - sepal -- 萼片
 - petal -- 花瓣
 
-TODO
+> Here is an entry in Uncle Edgar's data set
+>
+>   Petal Length: 5.1 cm.
+>   Petal Width: 3.5 cm.
+>   Sepal Length: 1.4 cm.
+>   Sepal Width: 0.2 cm.
+>   Species: Setosa
 
-> Degrees of belief is the confidence we have
-> about a certain statement.
+> We rewrite this entry in our iris data set as
+>
+>   x: [5.1 3.5 1.4 0.2]
+>   y: Setosa
+>
+> We cannot use this data set directly with our functions
+> yet. We must _encode_ a set of discrete species as a
+> tensor.
 
-> In general, the layers closer to the input are
-> wider than the layers closer to the output.
+> Since we have 3 species, we use a tensor1 of length 3,
+> assigning an index to each species.
+>
+> So, for example, we say that
+>
+>   index 0 corresponds to Setosa
+>   index 1 corresponds to Versicolor
+>   index 2 corresponds to Virginica
 
-> The layers closer to the input are responsible
-> for learning some of the more primitive
-> characteristics of the data set, and the layers
-> closer to the output learn more advanced
-> characteristics based on the output produced
-> by the earlier layers.
+encoding 的方式不是用 index 本身，
+而是 one-hot encoding：
 
-Breaking the symmetry between neurons
--- 使用随即的初始 weights。
+- [1.0 0.0 0.0] -- Setosa
+- [0.0 1.0 0.0] -- Versicolor
+- [0.0 0.0 1.0] -- Virginica
 
-He initialization for networks that use rectify:
+因为如果用 0 1 2 这三个 index 来编码，
+这三个 index 之间的顺序关系，
+会预设原来数据中所没有的信息，
+会影响机器学习的结果。
 
-> ... that formula makes sure that in deep
-> networks, the weights stay in a very tight
-> cluster around 0.0 so that when a scalar from
-> the input tensor is multiplied with weights in
-> each layer, the result neither explodes nor
-> vanishes.
+而 one-hot encoding 是对称的。
+
+one-hot 向量就是标准基向量，
+其分量由 Kronecker delta 给出。
+
+one-hot encoding 中的数字，
+可以理解为 _degrees of belief_。
+
+> _Degrees of belief_ is the confidence we have about a
+> certain statement.
+
+机器学习的问题描述：
+
+> How can we  define a function to  automatically classify a
+> new iris if we know only its measurements?
+
+机器学习的方案描述：
+
+> We must find a target function whose `θ` can be learned
+> using gradient descent on Uncle Edgar's data set.
+
+> We begin by designing a network made from dense layers
+> like in chapter 12.
+
+我们对 output tensor 是有「解释」的，
+output tensor 作为 one-hot 编码，
+每个元素都被解释为属于一个分类的「致信度」。
+
+但是对于 dense layers 的中间层神经元，
+我们是没有解释的。
+假设学习到了中间层神经元的参数，
+我们可否用「形式概念分析」（Formal Concept Analysis，FCA），
+来发现中间层神经元所代表的「概念」？
+
+关于深度神经网络模型的设计：
+
+> In general, the layers closer to the input are wider than
+> the layers closer to the output.
+>
+> The layers closer to the input are responsible for
+> learning some of the more primitive characteristics of the
+> data set, and the layers closer to the output learn more
+> advanced characteristics based on the output produced by
+> the earlier layers.
+
+```meta-lisp
+(define iris-network
+  (stack-blocks
+    (@list
+      (dense-block 4 6)
+      (dense-block 6 3))))
+```
+
+0.0 可以作为初始 bias，
+但是不能作为初始 weights。
+因为如果所有神经元的起始 weights 都一样，
+这种对称性会导致它们等价于一个神经元。
+所以我们使用随机的初始 weights。
+
+> This is known as _breaking the symmetry_ between neurons.
+
+取随机数的时候，均值是 0.0，方差是 2/n，
+其中 n 是一个 layer 的输入
 
 > **The Rule of Layer Initialization**
 >        (Initial Version)
-> The bias tensor-1 of a layer is initialized to contain only 0.0
-> The weight tensor-2 of a layer is initialized to random scalars
-> with a central value of 0.0 and a variance of 2/n where n is the
-> length of the input to the layer.
+>
+> The bias tensor-1 of a layer is initialized to contain
+> only `0.0`. The weight tensor-2 of a layer is initialized
+> to random scalars with a central value of `0.0` and a
+> variance of `2/n` where `n` is the length of the input to
+> the layer.
+
+```meta-lisp
+(define init-θ
+  (lambda (shape-list)
+    (list-map shape-list init-shape)))
+
+(define init-shape
+  (lambda (shape)
+    (cond
+      ((equal? (list-length shape) 1)
+       (zero-tensor shape))
+      ((equal? (list-length shape) 2)
+       (random-tensor 0.0
+         (idiv 2 (list-get shape 1))
+         shape)))))
+```
+
+`random-tensor` 要能生成符合正态分布的随机变量的函数。
 
 用部分数据来训练，用另一部分数据来测试。
 
-> On larger data sets, the general guideline
-> is to use 20% of the data set for testing.
-> Since our data set here is quite small, we
-> limit the test set to 10%.
+> On larger data sets, the general guideline is to use 20%
+> of the data set for testing.  Since our data set here is
+> quite small, we limit the test set to 10%.
 
-> A model is an approximation of an
-> _idealized_ function represented by the data
-> set. This idealized function yields, for
-> every x in the xs of the data set, the
-> corresponding y from ys, but also
-> produces a y for any given x, even if it is
-> not in xs.
+```scheme
+iris-test-xs
+iris-test-ys
+iris-train-xs
+iris-train-ys
+```
 
-这一章的 `randomTensor` 需要用到正态分布。
-要写一个能生成符合正态分布的随机数的函数。
+训练模型：
 
-引入 model 的概念，
-每次 training 都会获得一个 model，
-但是只是用函数来实现 model 可能是不合适的，
-因为好的 model 的 parameters 应该被保存下来。
+```scheme
+(define iris-classifier
+  (block-fn iris-network))
+
+(define iris-θ-shapes
+  (block-shape-list iris-network))
+
+(define iris-θ
+  (with-hypers
+   ((revs 2000)
+    (α 0.0002)
+    (batch-size 8))
+   (naked-gradient-descent
+    (sampling-obj
+     (l2-loss iris-classifier)
+     iris-train-xs iris-train-ys)
+    (init-θ iris-θ-shapes))))
+```
+
+> The function `iris-classifier`, together with `iris-θ`,
+> form a _model_.
+
+> A model is an approximation of an _idealized_ function
+> represented by the data set. This idealized function
+> yields, for every `x` in the `xs` of the data set, the
+> corresponding `y` from `ys`, but also produces a `y` for
+> any given `x`, even if it is not in `xs`.
+>
+> We refer to it as idealized because we assume its
+> existence, but the evidence we have of this is only the
+> data set itself.
+
+「模型」（Model）拟合用语训练的数据的同时，
+可以用来预测新数据。
+
+同时需要强调「模型」只是根据数据集猜测出来的。
+
+```meta-lisp
+(define iris-model
+  (lambda (t)
+    ((iris-classifier t) iris-θ)))
+```
+
+抽出来一个 `model` 函数：
+
+- 其实就是 meta-lisp 中的 `swap` 组合子。
+
+```meta-lisp
+(define model
+  (lambda (target θ)
+    (lambda (t)
+      ((target t) θ))))
+
+(define iris-model
+  (model iris-classifier iris-θ))
+```
 
 # Interlude VI: How the Model Trains
 
