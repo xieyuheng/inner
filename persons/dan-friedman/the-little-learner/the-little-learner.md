@@ -2944,22 +2944,77 @@ iris-train-ys
 
 # Interlude VII: Are Your Signals Crossed?
 
-利用神经网络，来解码带有噪声的信号。
+利用神经网络，来解码带有「噪声」的「信号」。
 
-介绍莫尔斯码，以及用 tensor 表示莫尔斯码的方式。
+下面是对「信号」的简洁且精确的定义：
 
-为了在书中给出 signal 例子时方便，
-还设计了一种代表 signal 的 tensor 的缩写，
-这也是一种简单的压缩数据的方案。
+> A _signal_ is the variation of a physical quantity (here,
+> its _voltage_) over time.
+>
+> It is an example of what is known as an _analog_ signal.
+> This is also known as a _continuous_ signal.
 
-`tenserZip` -- `[d, n] -> [n, d]` -- 与矩阵转置类似。
+为了用神经网络来解码「信号」，
+「信号」需要别转化为 tensor。
+
+考虑用光传递「莫尔斯码」，
+假设光传感器的取值是 0 到 1，
+假设我们一秒传递一个「信号」。
+
+记录光传感器的电压随时间变化的函数，
+1 秒被切成 16 份，从每一份的中间对电压值取样，
+这样一个「信号」就是一个 tensor-1。
+
+所谓「噪声」就是说取样的值不一定是理想的 0 或 1。
+
+> Alice uses an _analog-to-digital converter_ to convert
+> these electrical signals to tensors-1.
+
+转化为 tensor 已经可以算式「数字化」了。
+具体的转化方式这里并不讨论。
+
+下面介绍与矩阵转置类似的辅助函数 `tensor-zip`：
+
+```meta-lisp
+(claim tensor-zip
+  (forall* ((d nat-t)
+            (n nat-t))
+    (-> (tensor-t (@list d n))
+        (tensor-t (@list n d)))))
+```
+
+> Here, `d` is referred to as the _depth_ of the signal-2.
+>
+> The depth of the signal-2 is the number of signals-1 that
+> are used to construct it.
 
 > **The Law of Zipped Signals**
-> A signal-2 is formed by zipping signal-1s, and the signal-2 as well
-> as its constituent signal-1s all have the same number of segments.
+>
+> A signal-2 is formed by zipping signal-1s, and the
+> signal-2 as well as its constituent signal-1s all have the
+> same number of segments.
+
+> In the signals we have seen so far, the signal begins at
+> `0.0` and changes to `1.0` in the following segment. We
+> refer to the first time we see this change in the signal
+> as its _start_.
+>
+> Now we relax this assumption to make things more
+> interesting. We'll assume that the start of the signal can
+> occur anywhere in the tensor, as long as the complete
+> signal is present within the 16-segment tensor.
 
 由于信息开始的时间可能是任意的，
 所以需要使用卷积来消除信号中开始时间的差异。
+
+> This shifting the “start” of the signal is known as
+> _translation_.
+
+> Our loquacious learners’ receivers can decode messages by
+> running these signals through a neural network.
+>
+> And this neural network must decode these signals even in
+> the presence of _noise_ and _translation_.
 
 # 14: It's Really Not That Convoluted
 
