@@ -3018,58 +3018,85 @@ iris-train-ys
 
 # 14: It's Really Not That Convoluted
 
-> To decode Alice and Bob's messages,
-> we need to now learn about _correlation_
-> between two 1-dimensional signals.
+之前学习了 dense layer，
+或者说 fully-connected layer，
+这一章介绍一种新的 layer，
+即 _correlation layer_。
 
-> Correlation is a way to detect the
-> occurrence of a pattern anywhere within
-> a signal.
+> To decode Alice and Bob's messages, we need to now learn
+> about _correlation_ between two 1-dimensional signals.
 
-> We detect a pattern by _scanning_ the
-> signal from beginning to end and
-> measuring the similarity between a
-> portion of the source signal and the
-> pattern.
+> Correlation is a way to detect the occurrence of a pattern
+> anywhere within a signal.
 
-假设有一个已知的信号模式（pattern signal），
-将它在需要被识别的对象信号（target signal）上扫过（scan），
-然后逐个度量当前信号和信号模式的耦合程度（correlation），
-就能在对象信号上找到最符合信号模式的位置。
+> We detect a pattern by _scanning_ the signal from
+> beginning to end and measuring the similarity between a
+> portion of the source signal and the pattern.
+
+假设有一个已知的较短的「模式信号」（pattern signal），
+将它在需要被识别的「源信号」（source signal）上扫过（scan），
+然后逐个度量当前信号和信号模式的「耦合程度」（correlation），
+就能在源信号上找到最符合信号模式的位置。
+
+度量「耦合程度」方式显然就是做点积。
 
 可以想像，在带有卷积网络中，
 开始的时候 pattern signal 是未知的，
 需要在学习的过程中找到，因此它们是 parameters。
 
-target signal 在书中被称做 source signal，
-pattern single 也叫做 filter 或者 kernel。
+pattern single 也叫做 _filter_ 或者 _kernel_。
+filter 扫过 source 的位置叫做 _overlap_，
+对于某个 index `i` 可以说 _overlap at position `i`_。
 
-注意在 scan 的时候，
+> The result of the correlation function has “peaks” where
+> the filter resembles, i.e., correlates with, the source.
+
+注意，在 scan 的时候，
 要用一半 pattern 从边界开始对比，
-这样能够使得结果信号（result signal）
-与 target signal 的长度相等，
+这样能够使得「结果信号」（result signal of correlation）
+与 source signal 的长度相等，
 也能够囊括边界上的 partial match。
+
+> We refer to it as a signal because it now can be a source
+> for more filters, allowing us to _cascade_ correlations on
+> a series of different filters.
+>
+> This is useful in detecting complex patterns, i.e.,
+> patterns built from other patterns as in frame 11.
+
+深层的 filter 所代表的是前一层 pattern 的线性组合。
 
 > **The Law of Correlation**
 >   (Single Filter Version)
-> The correlation of a filter of length m with a source signal1 of
-> length n, where m is odd (given by 2p + 1), is a signal1 of
-> length n obtained by sliding the filter from overlap position −p
-> to overlap position n − p − 1, where each segment of the result
-> signal1 is obtained by taking the dot product of the filter and the
-> overlap in the source at each overlap position.
+>
+> The _correlation_ of a filter of length `m` with a source
+> signal-1 of length `n`, where `m` is odd (given by `2p +
+> 1`), is a signal-1 of length `n` obtained by _sliding_ the
+> filter from overlap position `−p` to overlap position `n −
+> p − 1`, where _each segment_ of the _result_ signal-1 is
+> obtained by taking the _dot product_ of the _filter_ and
+> the _overlap_ in the source at _each overlap position_.
 
-> What are features?
-> Features are specific kinds of patterns
-> that we look for in the source.
+在 CNN 中 filter 是可以被解释的，
+但是重点在于我们学习得到 filter，
+而不是自己定义。
 
-刚好我最近的工作在处理属性图（attributed graph）
-中的特征识别（feature recognition），
-很巧在这里遇到 feature 一词。
-也许属性图中的特征也可以用卷积神经网络来识别。
+> ... rather than _define_ the filters ourselves, we use
+> neural networks to _learn_ the filters for us.
 
 > **The Rule of Filters**
-> Filters are tensor parameters in a θ.
+>
+> Filters are tensor parameters in a `θ`.
+
+> We consider filters to be parameters to a _correlation
+> layer_ (i.e., a layer of neurons that uses the correlation
+> operation) in the network, and we learn these filters by
+> training the network on a data set where the `xs` are
+> signals-1.
+>
+> These parameters are also known as _filter weights_.
+
+TODO
 
 > In a typical neural network classifier,
 > we're simultaneously trying to detect
@@ -3080,15 +3107,18 @@ pattern single 也叫做 filter 或者 kernel。
 
 > **The Law of Correlation**
 >    (Filter Bank Version)
-> The correlation of a filter bank of shape (list b m d) with a
-> source signal2 of shape (list n d) is a signal2 of shape (list n b)
-> resulting from zipping the b signals1 resulting from correlating
-> the b filters2 in the bank with the source.
+>
+> The correlation of a filter bank of shape (list b m d)
+> with a source signal2 of shape (list n d) is a signal2 of
+> shape (list n b) resulting from zipping the b signals1
+> resulting from correlating the b filters2 in the bank with
+> the source.
 
 为了保持多个卷积 layer 可以复合，
 对结果做了一次 sum。
 
-TODO 以图片识别为例，从直觉上解释高维度 single 的 correlation。
+TODO 以图片识别为例，
+从直觉上解释高维度 single 的 correlation。
 
 # 15: …But It Is Correlated!
 
