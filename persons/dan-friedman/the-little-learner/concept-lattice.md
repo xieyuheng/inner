@@ -255,6 +255,14 @@ block 之间可以复合，
 - 给出「模型」的概念，即「参数化的模型」加「模型参数」。
 
 # Interlude VI: How the Model Trains
+
+对于 classifier 一类模型来说，
+定义模型的 `accuracy` 判断函数。
+
+利用这个判断函数，
+可以用网格实验（`grid-search`）的方式，
+来寻找合适的「超参数」。
+
 # Interlude VII: Are Your Signals Crossed?
 # 14: It's Really Not That Convoluted
 # 15: …But It Is Correlated!

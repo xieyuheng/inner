@@ -2784,9 +2784,9 @@ iris-train-ys
 
 (define iris-θ
   (with-hypers
-   ((revs 2000)
-    (α 0.0002)
-    (batch-size 8))
+     ((revs 2000)
+      (α 0.0002)
+      (batch-size 8))
    (naked-gradient-descent
     (sampling-obj
      (l2-loss iris-classifier)
@@ -2834,36 +2834,113 @@ iris-train-ys
 
 # Interlude VI: How the Model Trains
 
-> [for classifiers]
-> We say that the model is accurate for
-> those inputs where the two classes are
-> the same.
+> In this interlude, we learn how to determine if a given
+> model is good enough.
 
-> When the classes are not the same,
-> we call them _classification errors_.
+这一章的标题中的 how 是判断是否 good enough 的意思，
+而不是 how to 的意思。
 
-> The ratio of the number of accurate
-> classifications to the total number of
-> test inputs we have is known as the
+对于 classifier 一类的模型来说：
+
+> The ratio of the number of accurate classifications to the
+> total number of test inputs we have is known as the
 > _accuracy_ of the model.
 
-当决定算法的合适参数（options）时，
-可以尝试不同的参数组合，
-然后用 accurate 来判断参数是否合适。
+```meta-lisp
+(claim argmax-1 (-> tensor-t nat-t))
 
-> This way of testing different
-> combinations for the best one is known as
+(define argmax-1
+  (lambda (t)
+    (let ((i (sub1 (tlen t))))
+      (argmaxed t i i))))
+
+(define argmaxed
+  (lambda (t i a)
+    (let ((a (next-a t i a)))
+      (cond
+        ((zero? i) a)
+        (else (argmaxed t (sub1 i) a))))))
+
+(define next-a
+  (lambda (t i a)
+    (cond
+      ((> (tref t i) (tref t a)) i)
+      (else a))))
+```
+
+`class=-1` 判断两个 one-hot encoding 的分类是否相等：
+
+```meta-lisp
+(claim class=-1 (-> tensor-t scalar-t))
+
+(define class=-1
+  (lambda (t u)
+    (cond
+      ((= (argmax-1 t) (argmax-1 u)) 1.0)
+      (else 0.0))))
+
+(define class= (ext2 class=-1 1 1))
+```
+
+这样计算 accuracy 就是：
+
+```meta-lisp
+(sum
+  (class= iris-pred-ys iris-test-ys))
+```
+
+更一般的可以对任意 model 定义 `accuracy` 函数：
+
+```meta-lisp
+(define accuracy
+  (lambda (a-model xs ys)
+    (÷ (sum (class= (a-model xs) ys))
+       (tlen xs))))
+```
+
+使用 `accuracy` 函数的例子：
+
+```meta-lisp
+(accuracy
+  iris-model
+  iris-test-xs
+  iris-test-ys)
+```
+
+有了 accurate 判断之后，
+就可以设计实验来选择合适的「超参数」。
+
+> This way of testing different combinations for the best
+> one is known as
 >
 >   _grid search_.
 
-尽管这里把 `grid-search` 定义为了一个语法关键词，
-但是也有用函数实现 `grid-search` 的方案，
-并且不依赖 dynamic scope。
+尽管这里把 `grid-search` 定义为了一个语法关键词：
 
-这里像是 `grid-search` 这种基于实验的方案，
-让我感到很不舒服，也许是因为与（可以被机器学习的） parameters 相比，
-人们对这些 hyperparameters 的理解并没有那么透彻，
-也许科学的探索就是需要这些实验。
+```meta-lisp
+(grid-search
+     accurate-enough-iris-θ?
+     ((rev 500 1000 2000 4000)
+      (α 0.0001 0.0002 0.00025)
+      (batch-size 4 8 16))
+   (naked-gradient-descent
+    (sampling-obj
+     (l2-loss iris-classifier)
+     iris-train-xs iris-train-ys)
+    (init-θ iris-θ-shapes)))
+
+(define accurate-enough-iris-θ?
+  (lambda (θ)
+    (=> (accuracy
+          (model iris-classifier θ)
+          iris-test-xs
+          iris-test-ys)
+      0.9)))
+```
+
+`grid-search` 返回 `#t` 或 `#f` 来代表搜索成功或失败，
+如果返回 `#t`，当前超参数所保存的值，
+就是所搜索到的结果。
 
 # Interlude VII: Are Your Signals Crossed?
 
