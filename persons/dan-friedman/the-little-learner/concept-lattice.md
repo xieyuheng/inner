@@ -284,4 +284,14 @@ block 之间可以复合，
 所以需要使用「卷积」来消除信号中开始时间的差异。
 
 # 14: It's Really Not That Convoluted
+
+这一章介绍一种新的 layer，
+即 _correlation layer_。
+
+先讨论如何用 pattern signal
+在 source single 上通过 scan 来达到 filter 的效果。
+
+然后讨论如何设计 model 的 shape list，
+使得多层 correlation layer 可以复合。
+
 # 15: …But It Is Correlated!

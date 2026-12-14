@@ -3096,29 +3096,49 @@ filter 扫过 source 的位置叫做 _overlap_，
 >
 > These parameters are also known as _filter weights_.
 
-TODO
+> The `ys` are the corresponding letters encoded in a
+> one-hot-like fashion from frame 253:12.
 
-> In a typical neural network classifier,
-> we're simultaneously trying to detect
-> multiple features in a single source.
+`xs` 是 source signal，
+中间层神经网络的参数代表 filter，
+输出 `ys` 是对 signal 分类的 one-hot encoding。
 
-多个 shape 相同的 filter
-可以组成一个 filter bank tensor (or just bank)。
+对于莫尔斯电码而言，编码 26 个英文字母即可。
+
+> ... this neural network uses correlation functions to
+> learn the different filters necessary to identify each
+> letter.
+
+对于 shape 为 `(list n)` 的 source signal 而言，
+一个 shape 为 `(list m)` 的 filter，
+处理得到的是 result signal `(list n)`。
+
+多个 shape 相同的 filter 称为「滤波器组」（filter bank）。
+长度为 `b` 的 bank shape 为 `(list b m)`，
+可以返回 `(list b n)` 的 result，
+转置可以得到的 `(list n b)` 长度又与 source 相同，
+又可以被视为是 signal。
+
+考虑多个卷积 layer 的复合：
+
+- source signal -- `(list n d)` -- 其中 `d` 为 depth。
+- filter bank -- `(list b m d)` -- 其中 `b` 为 bank 的长度。
+- scanning -> `(list b n d)`
+- sum -> `(list b n)`
+- zip -> `(list n b)` -- 又回到了可以复合的状态。
+
+> Now we have a way of accepting a signal-2 and producing a
+> signal-2, and cascading this signal-2 within a layered
+> neural network!
 
 > **The Law of Correlation**
 >    (Filter Bank Version)
 >
-> The correlation of a filter bank of shape (list b m d)
-> with a source signal2 of shape (list n d) is a signal2 of
-> shape (list n b) resulting from zipping the b signals1
-> resulting from correlating the b filters2 in the bank with
-> the source.
-
-为了保持多个卷积 layer 可以复合，
-对结果做了一次 sum。
-
-TODO 以图片识别为例，
-从直觉上解释高维度 single 的 correlation。
+> The _correlation_ of a filter bank of shape `(list b m d)`
+> with a source signal-2 of shape `(list n d)` is a signal-2
+> of shape `(list n b)` resulting from zipping the `b`
+> signals-1 resulting from correlating the `b` filters-2 in
+> the bank with the source.
 
 # 15: …But It Is Correlated!
 
@@ -3127,7 +3147,8 @@ TODO 以图片识别为例，
 > It's Really Not That Convoluted.
 > But It Is Correlated!
 
-因为 CNN 的 C 在原始的论文中代表 convolution（mirrored correlation），
+因为 CNN 的 C 在原始的论文中代表
+convolution（mirrored correlation），
 但是在现代的实现中，没有必要做 mirror。
 
 > Since filters are learned during training of
