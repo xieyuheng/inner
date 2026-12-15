@@ -3626,6 +3626,11 @@ segment 是 time segment，
   morse-test-xs morse-test-ys)
 ```
 
+> That little piece of magic brings us to the end of our
+> straight line to deep learning.
+
+> But lines have no ends!
+
 # Epilogue - We've Only Just Begun
 
 ## 1 Mathematical foundations
