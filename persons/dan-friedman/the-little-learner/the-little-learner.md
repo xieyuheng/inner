@@ -2750,11 +2750,11 @@ output tensor 作为 one-hot 编码，
 (define init-shape
   (lambda (shape)
     (cond
-      ((equal? (list-length shape) 1)
+      ((equal? (len shape) 1)
        (zero-tensor shape))
-      ((equal? (list-length shape) 2)
+      ((equal? (len shape) 2)
        (random-tensor 0.0
-         (idiv 2 (list-get shape 1))
+         (÷ 2 (ref shape 1))
          shape)))))
 ```
 
@@ -3140,6 +3140,25 @@ filter 扫过 source 的位置叫做 _overlap_，
 > signals-1 resulting from correlating the `b` filters-2 in
 > the bank with the source.
 
+下一章会用到 `correlate` 这个新的基本（primitive）函数，
+上面的 "The Law of Correlation" 其实代表了这个函数的类型：
+
+```meta-lisp
+(claim correlate
+  (forall* ((n nat-t)
+            (d nat-t)
+            (b nat-t)
+            (m nat-t))
+    (-> (tensor-t (@list n d))
+        (tensor-t (@list b m d))
+        (tensor-t (@list n b)))))
+```
+
+这个函数的定义可能太复杂了，
+这一章只是说明了这个函数的行为，
+以及定义它的思路，
+而没有给出具体定义。
+
 # 15: …But It Is Correlated!
 
 这两章的标题很棒。
@@ -3147,17 +3166,465 @@ filter 扫过 source 的位置叫做 _overlap_，
 > It's Really Not That Convoluted.
 > But It Is Correlated!
 
-因为 CNN 的 C 在原始的论文中代表
-convolution（mirrored correlation），
-但是在现代的实现中，没有必要做 mirror。
+在数学中计算卷积（记为 `**`）的时候，
+其中 `g(y)` 函数的要反转为 `g(x − y)`：
 
-> Since filters are learned during training of
-> the network, it does not matter if we mirror
-> them or not -- they are learned in the
-> appropriate direction. So we can avoid the
+```
+(f ** g) (x) = ∫ f(y) * g(x − y) dy
+```
+
+在机器学习的应用中，不必反转，
+所以说不是 convoluted 而是 correlated。
+
+> Since filters are learned during training of the network,
+> it does not matter if we mirror them or not -- they are
+> learned in the appropriate direction. So we can avoid the
 > mirroring, leaving just the correlation.
 
-TODO
+下面定义 `corr` 函数：
+
+- 与 `linear` 的定义类似，
+  只是 `dot-product-2-1` 换成了 `correlation`。
+
+```meta-lisp
+(define corr
+  (lambda (t)
+    (lambda (θ)
+      (+ (correlate (ref θ 0) t)
+         (ref θ 1)))))
+```
+
+其中：
+
+- `t` 是 signal-2。
+- `(ref θ 0)` 是 filter bank。
+- `(ref θ 1)` 每个 bank 中的 filter 都有一个 bias。
+
+> `(ref θ 1)` is known as the bias parameter, which is a
+> tensor-1 that contains one scalar for each filter in the
+> bank.
+
+> The shape of `(ref θ 0)` is `(list b m d)` where
+>
+>   `b` is the number of filters
+>   `m` is the width of each filter
+>   `d` is the depth of the incoming signal
+
+```meta-lisp
+(claim corr
+  (forall* ((n nat-t)
+            (d nat-t)
+            (b nat-t)
+            (m nat-t))
+    (-> (tensor-t (@list n d))
+        (tuple-t
+          (tensor-t (@list b m d))
+          (tensor-t (@list b)))
+        (tensor-t (@list n b)))))
+```
+
+> ... we combine `corr` and `rectify` similarly to how we
+> combined `linear` and `rectify` to get the function `relu`
+> in frame 198:17
+
+> We are now ready to define a correlation unit `recu` like
+> `relu` that we use for dense layers.
+>
+> This function is also known as `conv`, or `conv1D`, in
+> other neural network systems. Here, however, we use the
+> name `recu` to emphasize its similarity with `relu`.
+>
+> It stands for _rectifying correlational unit_.
+
+```meta-lisp
+(define recu
+  (lambda (t)
+    (lambda (θ)
+      (rectify ((corrs θ) t)))))
+```
+
+`recu` 的类型和 `corr` 一样。
+
+> Now define `recu-block`, which defines a single `recu`
+> layer, given `b`, `m`, and `d` as arguments.
+
+```meta-lisp
+(define recu-block
+  (lambda (b m d)
+    (block recu
+      (@list
+        (@list b m d)
+        (@list b)))))
+```
+
+> Networks that use correlation have a special name. They
+> are known as _Convolutional Neural Networks_ or CNNs.
+
+下面设计识别「莫尔斯吗」的 CNN。
+
+首先从输出开始。
+输出的 shape 是 `(list 26)`，
+是 26 个英文字母的 one-hot encoding。
+
+> Let us use that as a design guideline, and propose that
+> our output `recu` layer should have 26 filters, one for
+> each letter we want to detect.
+
+如此一来 `recu` layer 的输出 shape 是 `(list 16 26)`。
+
+别忘了，这里的 16 segments，
+来自 "Interlude VII: Are Your Signals Crossed?" 中，
+所描述的获得数字化信号的方法：
+
+> We break up a 1-second period into 16 segments and then
+> assign a scalar to each of those 16 segments, to obtain a
+> tensor1 corresponding to a single letter in the message.
+
+segment 是 time segment，
+而我们想要识别的「信号」可能出现在任何时间，
+所以为了从 shape 为 `(list 16 26)` 的 signal-2，
+得到 one-hot encoding 的 tensor-1，
+我们直接把 16 个 segments 加起来。
+
+> Let's define `sum-2`, which adds all the tensors-1 in a
+> tensor-2 together
+
+```meta-lisp
+(claim sum-2
+  (forall* ((n nat-t)
+            (b nat-t))
+    (-> (tensor-t (@list n b))
+        (tensor-t (@list b)))))
+```
+
+> Now we extend this function
+
+```meta-lisp
+(define sum-cols (ext1 sum-2 2))
+```
+
+> We convert the sum to an _average_ first, by dividing it
+> with the number of segments. This is known as _global
+> average pooling_.
+
+下面定义 `signal-avg` 作为 output layer：
+
+```meta-lisp
+(define signal-avg
+  (lambda (t)
+    (lambda (θ)
+      (÷ (sum-cols t)
+         (ref (list-drop (shape t) (- (rank t) 2)) 0)))))
+
+(claim signal-avg
+  (forall* ((n nat-t)
+            (b nat-t))
+    (-> (tensor-t (@list n b))
+        (tuple-t (@list))
+        (tensor-t (@list b)))))
+
+(define signal-avg-block
+  (block signal-avg
+    (@list)))
+```
+
+凭借「猜测」做模型设计：
+
+> Let's go with 8 layers.
+>
+> We expect the earlier layers in the network to detect
+> patterns that are simple. For example, these could be
+> features like rising edges and falling edges of the
+> signal.
+>
+> Let's give those simple patterns two layers.
+>
+> The next two layers would match groups of these features
+> into features like dots, dashes and spaces.
+>
+> The following four layers then detect various groups of
+> those features.
+
+定义 _fully convolutional network_ `fcn-block`，
+一次构造两层 `recu-block` 的同时，
+可以讨论一下 `recu-block` 之间的复合规则：
+
+```meta-lisp
+(define fcn-block
+  (lambda (b m d)
+    (stack-blocks
+      (recu-block b m d)
+      (recu-block b m b))))
+```
+
+为了理解 `recu-block` 之间的复合规则，
+首先回顾 `recu` 的类型：
+
+```meta-lisp
+(claim recu
+  (forall* ((n nat-t)
+            (d nat-t)
+            (b nat-t)
+            (m nat-t))
+    (-> (tensor-t (@list n d))
+        (tuple-t
+          (tensor-t (@list b m d))
+          (tensor-t (@list b)))
+        (tensor-t (@list n b)))))
+```
+
+可以看到，一个 `(recu-block b m d)`
+把 `(@list n d)` 转化为 `(@list n b)`。
+
+所以下面两个 `recu-block` 的效果是：
+
+- `(@list n d)` -> `(@list n b)`
+- `(@list n b)` -> `(@list n b)`
+
+```meta-lisp
+(recu-block b m d)
+(recu-block b m b)
+```
+
+如此定义的 `fcn-block` 的复合规则与 `recu-block` 相同。
+
+最终定义 `morse-fcn`：
+
+```meta-lisp
+(define morse-fcn
+  (stack-blocks
+    (@list
+      (fcn-block 4 3 1)
+      (fcn-block 8 3 4)
+      (fcn-block 16 3 8)
+      (fcn-block 26 3 16)
+      signal-avg-block)))
+```
+
+为了训练这个模型，还需要初始化参数。
+更新之前定义的 `init-shape`，
+来支持 `shape` 长度为 3 的情况。
+
+> According to the Rule of Layer Initialization on page 262,
+> the variance argument to `random-tensor` is given by the
+> formula `2/n`, where `n` is the length of the input
+> tensor-1 of that layer.
+
+> The real intent behind it, though, is that `n` is the
+> number of scalars from the input that are multiplied by
+> weights in the layer to produce a single scalar. This is
+> known as
+>
+>   fan-in
+>
+> Dense layers are built using `*-2-1` and `sum`, so the
+> fan-in is the length of the input tensor-1.
+
+> We use `correlate` for `recu` layers.
+>
+> In order to produce a single scalar in the output,
+> `correlate` uses only
+
+>   `m × d`
+>
+> scalars, because the overlap with any given filter is `m`
+> segments long, and we sum the dot products at each of
+> those segments in the overlap. Each of those dot products
+> uses `d` scalars from the input.
+
+```meta-lisp
+(define init-shape
+  (lambda (shape)
+    (cond
+      ((equal? (len shape) 1)
+       (zero-tensor shape))
+      ((equal? (len shape) 2)
+       (random-tensor 0.0
+         (÷ 2 (ref shape 1))
+         shape))
+      ((equal? (len shape) 3)
+       (random-tensor 0.0
+         (÷ 2 (* (ref shape 1) (ref shape 2)))
+         shape)))))
+```
+
+关于训练之前对数据的「前处理」：
+
+> Sometimes it helps the training process if the data set is
+> transformed so that it makes the design of our network
+> easier. We call this _preprocessing_.
+
+我们需要的第一个简单的「前处理」，
+是把 signal-1 `(list 16)`，
+转化为 signal-2 `(list 16 1)`。
+
+由于 signal 的通常取值是接近下界 `0.0` 或接近上界 `1.0` 的，
+输入中非常接近 `0.0` 的数值总是会带来问题，
+因为这些值会削弱层中任何权重的作用。
+
+所以我们需要另外一个「前处理」，
+把区间为 `(0.0, 1.0)` 的数据，
+转化到区间 `(-0.5, 0.5)`，
+这样大部分数据就不接近 `0.0` 了。
+
+> Let us define a training function to train a network for
+> classifying Morse code signals
+
+```meta-lisp
+(define train-morse
+  (lambda (network)
+    (with-hypers
+        ((α 0.0005)
+         (revs 20000)
+         (batch-size 8)
+         (μ 0.9)
+         (β 0.999))
+      (trained-morse
+        (block-fn network)
+        (block-shape-list network)))))
+```
+
+> Here we provide the values for the hyperparameters and
+> then use a helper function `trained-morse` to produce a
+> model from a given network.
+
+> Here is the definition of `trained-morse`. It accepts a
+> network function `classifier` and a shape list `θ-shapes`
+> and produces a model using `classifier` and a trained `θ`
+
+```meta-lisp
+(define trained-morse
+  (lambda (classifier θ-shapes)
+    (model classifier
+      (adam-gradient-descent
+        (sampling-obj
+          (l2-loss classifier)
+          morse-train-xs
+          morse-train-ys)
+        (init-θ θ-shapes)))))
+```
+
+测试：
+
+```meta-lisp
+(accuracy
+  (train-morse morse-fcn)
+  morse-test-xs morse-test-ys)
+```
+
+下面是一个模型的优化技巧：
+
+> _Skip_ connections add the input signal of a block to the
+> output of the block itself.
+>
+> As described in frame 259:43, in very deep networks, as a
+> scalar from the input of a network moves through layers,
+> each layer affects the influence of that scalar on the
+> output.
+>
+> Even when the network is carefully initialized, and
+> training proceeds as expected, some weights still become
+> very small and suppress the scalars in the input.
+>
+> Adding the input back to the output restores the effect of
+> those scalars, allowing those scalars to have more of an
+> effect on the layers that come after.
+>
+> This improves the training of the network and makes it
+> more effective at what it is supposed to do.
+
+> Let's begin by defining a function `skip` which accepts a
+> block function `f`, and adds its input to its output
+
+```meta-lisp
+(define skip
+  (lambda (f)
+    (lambda (t)
+      (lambda (θ)
+        (+ ((f t) θ)
+           t)))))
+```
+
+上面的定义是最朴素的想法，
+但是这样的定义显然不成立，
+因为输入的 shape 是 `(list n d)`，
+输出的 shape 是 `(list n b)`。
+
+一个思路是先把输入的 shape `(list n d)`
+转化为 `(list n b)`。
+
+> Here is the definition of `skip`, which now accepts a
+> second argument `j`, the number of parameters from `θ`
+> consumed by `f`
+
+```meta-lisp
+(define skip
+  (lambda (f j)
+    (lambda (t)
+      (lambda (θ)
+        (+ ((f t) θ)
+           (correlate (ref θ j) t))))))
+```
+
+假设这里的 `(ref θ j)` 的 shape 是 `(list b 1 d)`。
+参数 `j` 的意思是 `f` 取 `j` 个参数，
+`correlate` 取第 `j + 1` 个参数。
+
+> **The Law of Skip Connections**
+>
+> A skip connection for a block with an input of depth `d`
+> and an output of depth `b` requires a bank
+> of shape `(list b 1 d)` in `θ`.
+
+> Here is `skip-block`, that accepts a block `ba`, the depth
+> of the input `d` and the depth of the output `b`. It
+> returns a new block with a skip connection around block
+
+```meta-lisp
+(define skip-block
+  (lambda (ba d b)
+    (let ((shape-list (block-shape-list ba)))
+      (block
+        (skip (block-fn ba) (len shape-list))
+        (append
+          shape-list
+          (list
+            (list b 1 d)))))))
+```
+
+> We now define `residual-block`
+
+```meta-lisp
+(define residual-block
+  (lambda (b m d)
+    (skip-block
+      (fcn-block b m d)
+      d b)))
+```
+
+> Skip connections are sometimes known as _residual_
+> connections.
+
+优化后的模型为：
+
+```meta-lisp
+(define morse-residual
+  (stack-blocks
+    (list
+      (residual-block 4 3 1)
+      (residual-block 8 3 4)
+      (residual-block 16 3 8)
+      (residual-block 26 3 16)
+      signal-avg-block)))
+```
+
+测试：
+
+```meta-lisp
+(accuracy
+  (train-morse morse-residual)
+  morse-test-xs morse-test-ys)
+```
 
 # Epilogue - We've Only Just Begun
 

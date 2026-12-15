@@ -294,4 +294,20 @@ block 之间可以复合，
 然后讨论如何设计 model 的 shape list，
 使得多层 correlation layer 可以复合。
 
+引入一个新的 `correlate` 函数，
+介绍其类型与行为。
+
 # 15: …But It Is Correlated!
+
+介绍卷积神经网络 CNN。
+
+针对「莫尔斯码」识别问题，设计 CNN 模型。
+然后给出训练的例子。
+
+设计模型的过程，显然是在「猜测」，也就是「溯因推理」。
+
+训练过程中，用到了对数据集的「前处理」。
+
+并且介绍了「跳跃连接」（skip connection），
+又称「残差连接」（residual connection），
+作为优化 CNN 模型的技巧。
