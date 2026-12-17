@@ -1,3 +1,18 @@
+# 群与拓扑
+
+主题：
+
+- computational-group-theory/
+
+人物：
+
+- d-l-johnson/
+- dmitri-pavlov/
+
+拓扑建模：
+
+- pascal-lienhardt/
+
 # 变分法
 
 - cornelius-lanczos/
