@@ -3725,52 +3725,56 @@ P(X, Y) = P(X) * P(Y | X)
 
 ## 3 Tasks
 
-> Deep learning is all about doing interesting things. The cognoscenti
-> have given a somewhat boring name to these interesting things. They
-> call them _tasks_.
+> Deep learning is all about doing interesting things. The
+> cognoscenti have given a somewhat boring name to these
+> interesting things. They call them _tasks_.
 
 给机器学习所能处理的问题简单分类：
 
 - Regression（通过函数拟合来做预测）
-- Classification（比如鸢尾花的分类问题）
-- Translation（比如莫尔斯电码到拉丁字母的的翻译）
-  - Style Transfer（比如图片美化，比如自动生成梵高风格的画）
-- Generation（比如现在最火的 ChatGPT，生成图片，自动谱曲，等等）
+- Classification（比如鸢尾花的分类）
+- Translation（比如语言之间的翻译）
+  - Style Transfer（比如从照片生成梵高风格的油画）
+- Generation（比如 ChatGPT，生成图片，自动谱曲，等等）
 
-> Neural networks are always designed for a specific task that drives
-> the choice of underlying functions and structures. Here we discuss
-> some of the ideas that influence the design space.
+> Neural networks are always designed for a specific task
+> that drives the choice of underlying functions and
+> structures. Here we discuss some of the ideas that
+> influence the design space.
 
 ## 4 Other loss functions
 
-> Cross-entropy loss is usually used in conjunction with a softmax
-> decider (we'll see this one soon). In combination, these two
-> functions enable training a network with more accuracy and using
-> fewer revisions.
+TODO
 
-> This function [l1-loss] can be used when we don't want outliers in
-> the dataset to disproportionately influence the loss.
+> Cross-entropy loss is usually used in conjunction with a
+> softmax decider (we'll see this one soon). In combination,
+> these two functions enable training a network with more
+> accuracy and using fewer revisions.
+
+> This function [l1-loss] can be used when we don't want
+> outliers in the dataset to disproportionately influence
+> the loss.
 
 ## 5 More deciders
 
-> The only decider in previous chapters is _rectify_. While it has a
-> number of very useful properties and is extremely simple, _rectify_
-> is a rather recent development. Earlier neural networks relied on
-> nonlinear functions, for example, the _logistic sigmoid_ and the
-> hyperbolic _tanh_.
+> The only decider in previous chapters is _rectify_. While
+> it has a number of very useful properties and is extremely
+> simple, _rectify_ is a rather recent development. Earlier
+> neural networks relied on nonlinear functions, for
+> example, the _logistic sigmoid_ and the hyperbolic _tanh_.
 
 leaky rectify 对于避免某些训练时出现大量 0 的情况。
 
 有方案[^6]可以通过学习获得 leaky rectify 中的反向倾斜角的角度，
 而不是作为一个在训练过程中不变的 hyperparameter。
 
-> This function [softmax] always produces a tensor1 that meets the
-> criterion of a probability distribution -- each element in it is
-> between 0.0 and 1.0, and the elements sum to 1.0. Because of this
-> property, a softmax decider is used in conjunction with the
-> cross-entropy loss function (which expects a probability
-> distribution), making it ideal for the last layer of a classifier
-> neural network.
+> This function [softmax] always produces a tensor1 that
+> meets the criterion of a probability distribution -- each
+> element in it is between 0.0 and 1.0, and the elements sum
+> to 1.0. Because of this property, a softmax decider is
+> used in conjunction with the cross-entropy loss function
+> (which expects a probability distribution), making it
+> ideal for the last layer of a classifier neural network.
 
 ## 6 Higher-dimensional signals
 
@@ -3796,7 +3800,7 @@ extremely interesting architectural explorations:
 - AlexNet [^7]
 - ResNet [^8]
 - VGG [^9]
-
+以同样的方式处理 ../ronald-a-fisher
 ## 7 Natural language systems
 
 > Text-based tasks such as translation and text classification require

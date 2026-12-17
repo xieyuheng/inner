@@ -8,6 +8,8 @@ source: "https://www.youtube.com/watch?v=ediLlLwTxAU"
 
 ~/study/persons/james-v-stone
 
+- 2020-artificial-intelligence-engines-a-tutorial-introduction-to-the-mathematics-of-deep-learning--james-v-stone.pdf
+
 - the artificial intelligence papers:
   original research papers with tutorial commentaries
 
