@@ -33,6 +33,29 @@ Jaynes 对概率论的认识属于「贝叶斯主义」，
 > that something like the theory expounded here will become
 > the conventional probability theory of the future.
 
+# 思考：人的模型
+
+皮尔士的实用主义中，
+提出了一种「人的模型」（model of person）。
+
+一个人的人格（personality），
+是一个由「信念」（belief）组成的系统。
+
+所谓「信念」，
+是一个「可错的」，
+未来可修正的行动「习惯」（habit）。
+
+在信念系统中建立信念的最佳方式是科学探索。
+对于某些现象而进行的科学探索的结果，
+又是一个「模型」（model）。
+
+这个模型可以用来回答这个现象领域中，
+关于 "why" 的问题。
+
+从 "The Book of Why" 的角度来看，
+任何关于 "why" 的问题，
+必须是基于一个模型才能回答的。
+
 ## History
 
 > The present form of this work is the result of an
@@ -52,4 +75,3 @@ Jaynes 对概率论的认识属于「贝叶斯主义」，
 原来 Jaynes 也是受到 Polya 关于「合情推理」著作的影响。
 
 TODO
-
