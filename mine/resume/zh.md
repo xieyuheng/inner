@@ -182,7 +182,7 @@ AI 时代来临了。
 
 ## 论文
 
-2019-05-08：[A Recursive Combinatorial Description of cell-complex](https://github.com/xieyuheng/studium/blob/master/mine/a-recursive-combinatorial-description-of-cell-complex.md)
+2019-05-08：[A Recursive Combinatorial Description of cell-complex](https://github.com/xieyuheng/inner/blob/master/mine/a-recursive-combinatorial-description-of-cell-complex.md)
 
 2016-06-14：Function compose, Type cut, and The algebra of logic
 

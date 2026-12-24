@@ -1,3 +1,3 @@
-# 慕学 / Studium
+# inner universe
 
 [ [MUSEUM](https://museum.xieyuheng.com) ]
