@@ -447,8 +447,18 @@ torus 构造器：
 而是可以设计一个一般的 `define-object-type` 语法。
 
 一种简单的 OOP 语法，不支持继承，
-声明构造桉树，直接返回用 tuple 所代表的 object，
+声明构造函数，直接返回用 array 所代表的 object，
 然后生成每个 field 的访问函数。
+
+并且可以完全融入 meta-lisp 的类型系统，
+而不依赖动态类型语言的属性。
+
+在 meta-lisp 中，
+之所以在 `define-struct-type` 之外，
+还需要 `define-object-type`，
+是因为 field 之间有依赖关系，
+构造器在构造后面的 field 时，
+要依赖前面的 field 的值。
 
 ```meta-lisp
 (define-object-type endpoints-t
@@ -458,8 +468,8 @@ torus 构造器：
   (define end (make-cell 0 (make-empty)))
 
   (provide
-    (endpoints-start start)
-    (endpoints-end end)))
+    (endpoints-start start cell-t)
+    (endpoints-end end cell-t)))
 
 (define-object-type polygon-t
   (make-polygon (n int-t))
@@ -486,8 +496,8 @@ torus 构造器：
     (list-get edges (modulo i n)))
 
   (provide
-    (polygon-point point)
-    (polygon-edge edge)))
+    (polygon-point point (-> int-t cell-t))
+    (polygon-edge edge (-> int-t int-t cell-t))))
 
 (define (attach-edge source target)
   (attach source target)
@@ -531,8 +541,8 @@ torus 构造器：
     (attach-edge-inv (polygon-edge dom 3 0) polo))
 
   (provide
-    (torus-origin origin)
-    (torus-toro toro)
-    (torus-polo polo)
-    (torus-spoke spoke)))
+    (torus-origin origin cell-t)
+    (torus-toro toro cell-t)
+    (torus-polo polo cell-t)
+    (torus-spoke spoke cell-t)))
 ```
