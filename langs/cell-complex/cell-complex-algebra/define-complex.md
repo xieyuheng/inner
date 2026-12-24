@@ -17,13 +17,11 @@
     ...))
 ```
 
-`attach` 是嵌套的：
-
-- 每次 `attach` 是在某个 `<source-complex>`
-  和某个 `<target-complex>` 之间进行的，
-  但是我们只需指明 `attach` 的
-  `<source-cell>` 和 `<target-cell>`，
-  cell 所属的 complex 可以从 cell 反向获得。
+每次 `attach` 是在某个 `<source-complex>`
+和某个 `<target-complex>` 之间进行的，
+但是我们只需指明 `attach` 的
+`<source-cell>` 和 `<target-cell>`，
+cell 所属的 complex 可以从 cell 反向获得。
 
 ```meta-lisp
 <attach> := (attach <source-cell> <target-cell>
@@ -96,37 +94,37 @@ torus 构造器：
     (attach (polygon-point dom 2) origin)
     (attach (polygon-point dom 3) origin)
 
-    (attach (polygon-edge dom 0 1) toro
-      (let ((dom (boundary
-                   (polygon-edge
-                     (boundary spoke) 0 1)))
-            (cod (boundary toro)))
-        (attach (endpoints-start dom) (endpoints-start cod))
-        (attach (endpoints-end dom) (endpoints-end cod))))
+    (attach (polygon-edge dom 0 1) toro)
+    (let ((dom (boundary
+                 (polygon-edge
+                   (boundary spoke) 0 1)))
+          (cod (boundary toro)))
+      (attach (endpoints-start dom) (endpoints-start cod))
+      (attach (endpoints-end dom) (endpoints-end cod)))
 
-    (attach (polygon-edge dom 1 2) polo
-      (let ((dom (boundary
-                   (polygon-edge
-                     (boundary spoke) 1 2)))
-            (cod (boundary polo)))
-        (attach (endpoints-start dom) (endpoints-start cod))
-        (attach (endpoints-end dom) (endpoints-end cod))))
+    (attach (polygon-edge dom 1 2) polo)
+    (let ((dom (boundary
+                 (polygon-edge
+                   (boundary spoke) 1 2)))
+          (cod (boundary polo)))
+      (attach (endpoints-start dom) (endpoints-start cod))
+      (attach (endpoints-end dom) (endpoints-end cod)))
 
-    (attach (polygon-edge dom 2 3) toro
-      (let ((dom (boundary
-                   (polygon-edge
-                     (boundary spoke) 2 3)))
-            (cod (boundary toro)))
-        (attach (endpoints-start dom) (endpoints-end cod))
-        (attach (endpoints-end dom) (endpoints-start cod))))
+    (attach (polygon-edge dom 2 3) toro)
+    (let ((dom (boundary
+                 (polygon-edge
+                   (boundary spoke) 2 3)))
+          (cod (boundary toro)))
+      (attach (endpoints-start dom) (endpoints-end cod))
+      (attach (endpoints-end dom) (endpoints-start cod)))
 
-    (attach (polygon-edge dom 3 0) polo
-      (let ((dom (boundary
-                   (polygon-edge
-                     (boundary spoke) 3 0)))
-            (cod (boundary polo)))
-        (attach (endpoints-start dom) (endpoints-end cod))
-        (attach (endpoints-end dom) (endpoints-start cod)))))
+    (attach (polygon-edge dom 3 0) polo)
+    (let ((dom (boundary
+                 (polygon-edge
+                   (boundary spoke) 3 0)))
+          (cod (boundary polo)))
+      (attach (endpoints-start dom) (endpoints-end cod))
+      (attach (endpoints-end dom) (endpoints-start cod))))
 
   (provide
     (torus-origin origin)
@@ -140,18 +138,18 @@ torus 构造器：
 
 ```meta-lisp
 (define (attach-edge source target)
-  (attach source target
-    (let ((dom (boundary source))
-          (cod (boundary target)))
-      (attach (endpoints-start dom) (endpoints-start cod))
-      (attach (endpoints-end dom) (endpoints-end cod)))))
+  (attach source target)
+  (let ((dom (boundary source))
+        (cod (boundary target)))
+    (attach (endpoints-start dom) (endpoints-start cod))
+    (attach (endpoints-end dom) (endpoints-end cod))))
 
 (define (attach-edge-inv source target)
-  (attach source target
-    (let ((dom (boundary source))
-          (cod (boundary target)))
-      (attach (endpoints-start dom) (endpoints-end cod))
-      (attach (endpoints-end dom) (endpoints-start cod)))))
+  (attach source target)
+  (let ((dom (boundary source))
+        (cod (boundary target)))
+    (attach (endpoints-start dom) (endpoints-end cod))
+    (attach (endpoints-end dom) (endpoints-start cod))))
 ```
 
 从而简化 `make-torus` 的定义：
@@ -194,55 +192,43 @@ torus 构造器：
 上面用 square 的粘贴构造了二维 torus，
 下面用 cube 的粘贴构造三维 torus。
 
-下面把“立方体边界”抽成辅助 complex `make-cube-boundary`，用坐标访问器 `cube-vertex`、`cube-edge-x/y/z`、`cube-face-x/y/z`，这样三维 torus 的 3-cell 边界可以写得很短。
+下面把「立方体边界」抽成辅助 complex `make-cube-boundary`，
+用坐标访问器 `cube-vertex`、`cube-edge-x/y/z`、`cube-face-x/y/z`，
+这样三维 torus 的 3-cell 边界可以写得很短。
 
 先补三个全局辅助函数：
 
 ```meta-lisp
-(define (attach-edge source target)
-  (attach source target
-    (let ((dom (boundary source))
-          (cod (boundary target)))
-      (attach (endpoints-start dom) (endpoints-start cod))
-      (attach (endpoints-end dom) (endpoints-end cod)))))
-
-(define (attach-edge-inv source target)
-  (attach source target
-    (let ((dom (boundary source))
-          (cod (boundary target)))
-      (attach (endpoints-start dom) (endpoints-end cod))
-      (attach (endpoints-end dom) (endpoints-start cod)))))
-
 (define (attach-edge-directed source target dir)
   (if (eq? dir 'forward)
       (attach-edge source target)
       (attach-edge-inv source target)))
 
 (define (attach-square source target)
-  (attach source target
-    (let ((dom (boundary source))
-          (cod (boundary target)))
-      (attach (polygon-point dom 0) (polygon-point cod 0))
-      (attach (polygon-point dom 1) (polygon-point cod 1))
-      (attach (polygon-point dom 2) (polygon-point cod 2))
-      (attach (polygon-point dom 3) (polygon-point cod 3))
-      (attach-edge (polygon-edge dom 0 1) (polygon-edge cod 0 1))
-      (attach-edge (polygon-edge dom 1 2) (polygon-edge cod 1 2))
-      (attach-edge (polygon-edge dom 2 3) (polygon-edge cod 2 3))
-      (attach-edge (polygon-edge dom 3 0) (polygon-edge cod 3 0)))))
+  (attach source target)
+  (let ((dom (boundary source))
+        (cod (boundary target)))
+    (attach (polygon-point dom 0) (polygon-point cod 0))
+    (attach (polygon-point dom 1) (polygon-point cod 1))
+    (attach (polygon-point dom 2) (polygon-point cod 2))
+    (attach (polygon-point dom 3) (polygon-point cod 3))
+    (attach-edge (polygon-edge dom 0 1) (polygon-edge cod 0 1))
+    (attach-edge (polygon-edge dom 1 2) (polygon-edge cod 1 2))
+    (attach-edge (polygon-edge dom 2 3) (polygon-edge cod 2 3))
+    (attach-edge (polygon-edge dom 3 0) (polygon-edge cod 3 0))))
 
 (define (attach-square-inv source target)
-  (attach source target
-    (let ((dom (boundary source))
-          (cod (boundary target)))
-      (attach (polygon-point dom 0) (polygon-point cod 0))
-      (attach (polygon-point dom 1) (polygon-point cod 3))
-      (attach (polygon-point dom 2) (polygon-point cod 2))
-      (attach (polygon-point dom 3) (polygon-point cod 1))
-      (attach-edge-inv (polygon-edge dom 0 1) (polygon-edge cod 3 0))
-      (attach-edge-inv (polygon-edge dom 1 2) (polygon-edge cod 2 3))
-      (attach-edge-inv (polygon-edge dom 2 3) (polygon-edge cod 1 2))
-      (attach-edge-inv (polygon-edge dom 3 0) (polygon-edge cod 0 1)))))
+  (attach source target)
+  (let ((dom (boundary source))
+        (cod (boundary target)))
+    (attach (polygon-point dom 0) (polygon-point cod 0))
+    (attach (polygon-point dom 1) (polygon-point cod 3))
+    (attach (polygon-point dom 2) (polygon-point cod 2))
+    (attach (polygon-point dom 3) (polygon-point cod 1))
+    (attach-edge-inv (polygon-edge dom 0 1) (polygon-edge cod 3 0))
+    (attach-edge-inv (polygon-edge dom 1 2) (polygon-edge cod 2 3))
+    (attach-edge-inv (polygon-edge dom 2 3) (polygon-edge cod 1 2))
+    (attach-edge-inv (polygon-edge dom 3 0) (polygon-edge cod 0 1))))
 ```
 
 然后是立方体边界：
@@ -447,4 +433,106 @@ torus 构造器：
     (torus3-solid solid)))
 ```
 
-这里的关键是：`make-cube-boundary` 提供坐标访问器；三维 torus 的 3-cell 把立方体的 8 个顶点映到 `origin`，12 条边分别映到 `x-loop`、`y-loop`、`z-loop`，6 个面分别映到 `xy-face`、`xz-face`、`yz-face`，每个方向一正一反。`attach-square` / `attach-square-inv` 负责把立方体面的 square 边界映到目标 2-cell 的 square 边界。
+这里的关键是：`make-cube-boundary` 提供坐标访问器；
+三维 torus 的 3-cell 把立方体的 8 个顶点映到 `origin`，
+12 条边分别映到 `x-loop`、`y-loop`、`z-loop`，
+6 个面分别映到 `xy-face`、`xz-face`、`yz-face`，
+每个方向一正一反。
+`attach-square` / `attach-square-inv`
+负责把立方体面的 square 边界映到目标 2-cell 的 square 边界。
+
+# define-object-type
+
+我发现其实我不需要一个特殊的 `define-complex` 语法，
+而是可以设计一个一般的 `define-object-type` 语法。
+
+一种简单的 OOP 语法，不支持继承，
+声明构造桉树，直接返回用 tuple 所代表的 object，
+然后生成每个 field 的访问函数。
+
+```meta-lisp
+(define-object-type endpoints-t
+  (make-endpoints)
+
+  (define start (make-cell 0 (make-empty)))
+  (define end (make-cell 0 (make-empty)))
+
+  (provide
+    (endpoints-start start)
+    (endpoints-end end)))
+
+(define-object-type polygon-t
+  (make-polygon (n int-t))
+
+  (define points
+    (list-map (list-range n)
+      (lambda (i)
+        (make-cell 0 (make-empty)))))
+
+  (define (point i) (list-get points i))
+
+  (define edges
+    (list-map (list-range n)
+      (lambda (i)
+        (define an-edge (make-cell 1 (make-endpoints)))
+        (let ((dom (boundary an-edge)))
+          (attach (endpoints-start dom) (point i))
+          (attach (endpoints-end dom)
+            (point (modulo (add1 i) n))))
+        an-edge)))
+
+  (define (edge i j)
+    (assert-equal (modulo (add1 i) n) (modulo j n))
+    (list-get edges (modulo i n)))
+
+  (provide
+    (polygon-point point)
+    (polygon-edge edge)))
+
+(define (attach-edge source target)
+  (attach source target)
+  (let ((dom (boundary source))
+        (cod (boundary target)))
+    (attach (endpoints-start dom) (endpoints-start cod))
+    (attach (endpoints-end dom) (endpoints-end cod))))
+
+(define (attach-edge-inv source target)
+  (attach source target)
+  (let ((dom (boundary source))
+        (cod (boundary target)))
+    (attach (endpoints-start dom) (endpoints-end cod))
+    (attach (endpoints-end dom) (endpoints-start cod))))
+
+(define-object-type torus-t
+  (make-torus)
+
+  (define origin (make-cell 0 (make-empty)))
+
+  (define toro (make-cell 1 (make-endpoints)))
+  (let ((dom (boundary toro)))
+    (attach (endpoints-start dom) origin)
+    (attach (endpoints-end dom) origin))
+
+  (define polo (make-cell 1 (make-endpoints)))
+  (let ((dom (boundary polo)))
+    (attach (endpoints-start dom) origin)
+    (attach (endpoints-end dom) origin))
+
+  (define spoke (make-cell 2 (make-polygon 4)))
+  (let ((dom (boundary spoke)))
+    (attach (polygon-point dom 0) origin)
+    (attach (polygon-point dom 1) origin)
+    (attach (polygon-point dom 2) origin)
+    (attach (polygon-point dom 3) origin)
+
+    (attach-edge (polygon-edge dom 0 1) toro)
+    (attach-edge (polygon-edge dom 1 2) polo)
+    (attach-edge-inv (polygon-edge dom 2 3) toro)
+    (attach-edge-inv (polygon-edge dom 3 0) polo))
+
+  (provide
+    (torus-origin origin)
+    (torus-toro toro)
+    (torus-polo polo)
+    (torus-spoke spoke)))
+```
