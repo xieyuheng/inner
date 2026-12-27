@@ -3689,7 +3689,7 @@ p[k] = P(Y = k | X = x)
 一个类别随机变量的多个互斥取值的概率。
 
 分类问题学习到的函数是 `P(Y | X)`，
-所研究数据集是联合分布 `P(X, Y)` 的有限采样：
+所研究的数据集是联合分布 `P(X, Y)` 的有限采样：
 
 ```
 P(X, Y) = P(X) * P(Y | X)
@@ -3800,7 +3800,7 @@ extremely interesting architectural explorations:
 - AlexNet [^7]
 - ResNet [^8]
 - VGG [^9]
-以同样的方式处理 ../ronald-a-fisher
+
 ## 7 Natural language systems
 
 > Text-based tasks such as translation and text classification require
