@@ -1,3 +1,8 @@
+# reading
+
+./persons/e-t-jaynes/2003-probability-theory.md
+./persons/d-l-johnson/1997-presentations-of-groups.md
+
 # 群与拓扑
 
 主题：
