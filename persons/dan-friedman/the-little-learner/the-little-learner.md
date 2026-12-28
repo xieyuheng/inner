@@ -3976,6 +3976,27 @@ generative adversarial network（生成对抗网络），
 
 # Appendix A: Ghost in the Machine
 
+> This is a superset of what is traditionally known in the
+> history of neural networks as _back propagation_. The back
+> propagation algorithm is an instance of _reverse mode_
+> automatic differentiation, which is what we describe here.
+
+> Symbols like ∇, σ, ρ, κ can be typed in directly as
+> unicode symbols, or they can be spelled out with English
+> letters (e.g. nabla, sigma, rho, kappa).
+
+> The rest of this appendix is in the frame format, but the
+> style is not the same. Instead of the familiar
+> question/answer style, it is more a comic-book style. It
+> should be read one frame at a time, from left to right
+> within a frame.
+
+尽管不用问答风格了，
+还是保留了 frame，
+可能是为了方便引用。
+
+## 旧笔记
+
 介绍了利用 Dual Number 进行自动微分的方法，
 不用对函数复合而成的表达式做符号处理，
 只需要扩展 Number 的定义，
@@ -3992,6 +4013,101 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 注意，不用修改已有的定义就能做扩展，
 也是 sussman 实现 propagator 时用的技巧。
 
+## 问题：如何在 C 中实现
+
+是这里的方法是基于 closure 的，
+如何把这里的方法改为可以用 C 实现？
+
+正如在学习 the reasoned schemer 时，
+我能够把大量使用 macro 和 closure 技巧的代码风格，
+改为显示的「树搜索」。
+
+现在又遇到这种风格转换问题了，
+也就是将代码变朴素，
+依赖更少的高级语言特性。
+
+## 1 Prologue
+
+> This is the definition of `∇`
+
+```meta-lisp
+(define ∇
+  (lambda (f θ)
+    (let ((wrt (map* dual* θ)))
+      (∇-once (f wrt) wrt))))
+```
+
+> Flummoxed? Fear not.
+
+> The goal of this appendix is to fully explain what this
+> definition is about.
+
+## 2 Of gradients and things
+
+对 gradient 的简洁清晰的定义：
+
+> Gradients are _rates of change_ of the result of a
+> function with respect to the arguments of the function.
+
+> To understand what the gradient of `f` is, we begin with
+> the method we used in frame 65:30. We invoke `f` on an
+> argument just a little different from `a`, adjusted by a
+> value `Δa` that can be made arbitrarily small
+
+```
+Δf(a) = f(a + Δa) - f(a)
+```
+
+```meta-lisp
+((Δ f) a) = (- (f (+ a Δa)) (f a))
+```
+
+> The gradient of `f` with respect to `a` is the rate of
+> change in the result of `(f a)` with respect to the change
+> in `a`. This makes it the ratio
+
+```
+Δf(a) / Δa
+```
+
+```meta-lisp
+(/ ((Δ f) a) Δa)
+```
+
+> This ratio can be extended to functions of more than one
+> argument such that each argument is treated
+> independently. Let's say `g` takes two scalar arguments,
+> and we invoke it on `a` and `b`.
+
+```
+Δg(a) / Δa
+Δg(b) / Δb
+```
+
+```meta-lisp
+((Δ g) a b)
+= (@list
+    (- (g (+ a Δa) b) (g a b))
+    (- (g a (+ b Δb)) (g a b)))
+```
+
+> Any function that accepts tensors and returns a scalar
+> (such as a loss function) is treated in the same way as a
+> multi-argument function.
+
+注意，要求函数返回的必须是 scalar，
+只有 scalar 作为 result 才能用 ratio 来代表 rate of changes。
+
+> Each scalar `s` within the argument tensors is adjusted by
+> `Δs`, and the change in the result scalar is observed.
+
+> Instead of packing the gradients into a list as we did for
+> `g` in frame 5, we define the gradient to be a tensor of
+> the same shape as the argument, but with the _gradient_
+> values substituting the scalars in that argument.
+
+TODO
+
 # Appendix B: I Could Have Raced All Day
 
 > “Little” books are all about packaging ideas neatly into
@@ -4006,6 +4122,8 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 > time consuming. As we try running and training even larger
 > models, it becomes necessary to vanquish these messy
 > realities.
+
+TODO
 
 # References
 
