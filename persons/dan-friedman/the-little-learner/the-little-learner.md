@@ -4106,7 +4106,44 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 > the same shape as the argument, but with the _gradient_
 > values substituting the scalars in that argument.
 
+> A function that accepts lists (of tensors, or of nested
+> lists) is treated similarly, so that the gradient with
+> respect to the list argument is a list with the same
+> structure, but with scalar gradients in the places where
+> the list argument has scalars.
+
+> In other words, for a function that produces a scalar, its
+> gradient with respect to a list or tensor argument has the
+> same structure as that argument, but any scalar in the
+> argument is substituted by the corresponding gradient with
+> respect to that scalar.
+
+## 3 Primitives, compositions, and chains
+
+> We have been abstract about gradients, writing them simply
+> as a ratio of two abstract quantities. For primitives like
+> addition and multiplication of scalars (and many others),
+> however, the ratios can be reduced to a fixed formula.
+>
+> This is what differential calculus is all about.
+
 TODO
+
+## 笔记：逻辑的语法本质
+
+上一节所提到了「微分学的本质」：
+
+> This is what differential calculus is all about.
+
+其实说的是「导函数」公式的计算方式。
+这与类型论中「逻辑的语法本质」类似。
+另外「定积分」公式的计算方式也是类似。
+
+它们都是研究两层元素，以及两种「组合」之间的关系。
+只不过逻辑中的「推演规则」用「断言」和逻辑变量来描述关系，
+而「链式法则」一般用「边界算子」之间的等式来描述关系。
+
+TODO 对比「导函数」与「逻辑推演规则」这两组例子。
 
 # Appendix B: I Could Have Raced All Day
 
