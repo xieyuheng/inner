@@ -4055,11 +4055,20 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 > value `Δa` that can be made arbitrarily small
 
 ```
-Δf(a) = f(a + Δa) - f(a)
+Δf[a] = f(a + Δa) - f(a)
 ```
 
-```meta-lisp
-((Δ f) a) = (- (f (+ a Δa)) (f a))
+在书中，这里的 `Δf[a]` 是用下标表示的 `Δfₐ`，
+它不能被理解为是一个函数 `Δf` 作用于参数 `a`，
+只能被理解为是 `f(a + Δa) - f(a)` 的一种缩写记号。
+
+真正可以被理解为高阶函数的是导数，而不是微分：
+
+- 设 `'` 和 `d` 为 derivative。
+
+```
+f(a + da) = f(a) + f'(a) * da
+f(a + da) = f(a) + d(f)(a) * da
 ```
 
 > The gradient of `f` with respect to `a` is the rate of
@@ -4067,11 +4076,7 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 > in `a`. This makes it the ratio
 
 ```
-Δf(a) / Δa
-```
-
-```meta-lisp
-(/ ((Δ f) a) Δa)
+Δf[a] / Δa
 ```
 
 > This ratio can be extended to functions of more than one
@@ -4080,15 +4085,8 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 > and we invoke it on `a` and `b`.
 
 ```
-Δg(a) / Δa
-Δg(b) / Δb
-```
-
-```meta-lisp
-((Δ g) a b)
-= (@list
-    (- (g (+ a Δa) b) (g a b))
-    (- (g a (+ b Δb)) (g a b)))
+g(a + da, b) = g(a, b) + ∂1(g)(a, b) * da
+g(a, b + db) = g(a, b) + ∂2(g)(a, b) * db
 ```
 
 > Any function that accepts tensors and returns a scalar
@@ -4136,6 +4134,65 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 > In other words, we never really need to explicitly find
 > the ratios of the change in results to the change in
 > arguments.
+
+「链式法则」的证明：
+
+```
+g(a + da) = g(a) + g'(a) * da
+f(b + db) = f(b) + f'(b) * db
+------
+f(g(a + da))
+= f(g(a) + g'(a) * da)
+= f(b + db) // 令 b = g(a), db = g'(a) * da
+= f(b) + f'(b) * db
+= f(g(a)) + f'(g(a)) * g'(a) * da
+```
+
+对于多元函数：
+
+```
+f(x + dx, y) = f(x, y) + ∂1(f)(x, y) * dx
+f(x, y + dy) = f(x, y) + ∂2(f)(x, y) * dy
+---
+f(x + dx, y + dy)
+= f(x + dx, y) + ∂2(f)(x + dx, y) * dy
+= f(x, y) + ∂1(f)(x, y) * dx
+          + ∂2(f)(x + dx, y) * dy
+= f(x, y) + ∂1(f)(x, y) * dx
+          + ∂2(f)(x, y) * dy
+          + ∂1(∂2(f))(x, y) * dx * dy
+= f(x, y) + ∂1(f)(x, y) * dx
+          + ∂2(f)(x, y) * dy
+```
+
+> Reverse mode automatic differentiation has the benefit
+> that there is no disproportionate increase in the number
+> of multiplicative accumulators for functions that produce
+> a scalar from compound arguments.
+
+## 笔记：reverse mode vs forward mode
+
+我没有理解为什么 reverse mode 比 forward mode 更节省计算。
+
+我的理解是，对于一个复合函数：
+
+```
+z(x, y) := f(g(x, y), y)
+```
+
+假设我们画出函数复合结构所构成的 tree，
+为了计算 `∂1(z)(x, y)` 与 `∂2(z)(x, y)`，
+我们首先计算 `f(g(x, y), y)`，
+并记录中间节点比如 `g(x, y)` 的值，
+然后本质上都是计算：
+
+```
+∂1(z)(x, y) = ∂1(f)(g(x, y), y) * ∂1(g)(x, y)
+∂2(z)(x, y) = ∂1(f)(g(x, y), y) * ∂2(g)(x, y)
+            + ∂2(f)(g(x, y), y)
+```
+
+reverse mode 和 forward mode 有什么本质区别？
 
 TODO
 
