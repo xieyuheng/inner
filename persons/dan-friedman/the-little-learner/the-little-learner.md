@@ -4127,6 +4127,16 @@ Sussman 在讲经典力学的 Scheme 书中也用了这种方法。
 >
 > This is what differential calculus is all about.
 
+对于「基本函数」，首先根据定义算出它们的「梯度函数」，
+当基本函数相互复合而形成「复合函数」时，
+复合函数的梯度函数，
+将由基本函数的梯度函数根据「链式法则」推演出来，
+而不必重新根据定义来计算复合函数的梯度函数。
+
+> In other words, we never really need to explicitly find
+> the ratios of the change in results to the change in
+> arguments.
+
 TODO
 
 ## 笔记：逻辑的语法本质
