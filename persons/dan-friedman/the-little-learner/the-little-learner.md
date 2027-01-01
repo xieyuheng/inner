@@ -4165,11 +4165,6 @@ f(x + dx, y + dy)
           + ∂2(f)(x, y) * dy
 ```
 
-> Reverse mode automatic differentiation has the benefit
-> that there is no disproportionate increase in the number
-> of multiplicative accumulators for functions that produce
-> a scalar from compound arguments.
-
 ## 笔记：reverse mode vs forward mode
 
 我没有理解为什么 reverse mode 比 forward mode 更节省计算。
@@ -4292,6 +4287,10 @@ g: B
 ------
 (∘ f g): (* (∘ A g) B)
 ```
+
+## 4 The representation of scalars
+
+TODO
 
 # Appendix B: I Could Have Raced All Day
 
