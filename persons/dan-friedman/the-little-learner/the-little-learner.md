@@ -4290,6 +4290,32 @@ g: B
 
 ## 4 The representation of scalars
 
+> Our automatic differentiation happens at run time. We do
+> not attempt to translate functions into their equivalent
+> differentiated forms. Instead, we evaluate the result of a
+> function for given arguments, and then determine the
+> gradient of that result with respect to those arguments.
+
+自动微分，并不是符号微分。
+
+> This means that numerical primitives, such as addition and
+> multiplication, _not only_ determine their numerical
+> results, they _also_ organize the chain so that gradients
+> can be determined whenever asked for.
+
+
+Clifford 的对偶数是 `a + bε`，
+其中 `ε * ε = 0`，
+`ε` 的这个性质与无穷小类似，
+并且会在计算中自动忽略高次项。
+
+这样一来，计算函数 `f` 在某一点 `a` 的值 `f(a)` 时，
+就会自动计算出来 `f` 在这一点的导数 `f'(a)`：
+
+```
+f(a + ε) = f(a) + f'(a) * ε
+```
+
 TODO
 
 # Appendix B: I Could Have Raced All Day
