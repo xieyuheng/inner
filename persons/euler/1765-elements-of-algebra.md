@@ -209,4 +209,41 @@ there remain 3. In like manner, 12 - 7 is the same as 5; and
 仿此，12 - 7 同于 5；
 20 - 14 同于 6，余仿此。
 
-(12) TODO
+(12) Sometimes, also, we may have several numbers to
+subtract from a single one; as, for instance, 50 - 1 - 3 -
+5 - 7 - 9. This signifies, first, take 1 from 50, and there
+remain 49; take 3 from that remainder, and there will remain
+46; take away 5, and 41 remain; take away 7, and 34 remain;
+lastly, from that take 9, and there remain 25: this last
+remainder is the value of the expression. But as the numbers
+1, 3, 5, 7, 9, are all to be subtracted, it is the same
+thing if we subtract their sum, which is 25, at once from
+50, and the remainder will be 25 as before.
+
+(12) 有时亦须以一数减诸数，
+如 50 - 1 - 3 - 5 - 7 - 9。
+此谓先自 50 取 1，余 49；
+自余取 3，余 46；
+去 5，余 41；去 7，余 34；
+终去 9，余 25：此末余即式之值。
+然 1、3、5、7、9 皆所减，
+若一次减其和 25 于 50，余亦 25，如前。
+
+(13) It is also easy to determine the value of similar
+expressions, in which both the signs + plus and - minus are
+found. For example, 12 - 3 - 5 + 2 - 1 is the same as 5. We
+have only to collect separately the sum of the numbers that
+have the sign + before them, and subtract from it the sum of
+those that have the sign -. Thus, the sum of 12 and 2 is 14;
+and that of 3, 5, and 1, is 9; hence 9 being taken from 14,
+there remain 5.
+
+(13) 仿此，凡式中兼有 +、- 二号者，其值亦易定。
+如 12 - 3 - 5 + 2 - 1 同于 5。
+但分别集其前有 + 号诸数之和，
+而减其前有 - 号诸数之和。
+如是，12 与 2 之和为 14；
+3、5、1 之和为 9；
+自 14 取 9，余 5。
+
+TODO
